@@ -1,67 +1,65 @@
 #include <iostream>
 using namespace std;
-struct Element{
-    char data;
-    Element* next;
-};
 struct Node{
-    Element* head;
+    char data;
+    Node* next;
 };
-void Push(char x, Node* s){
-    Element* p=new Element;
+void Push(char x, Node*& head){
+    Node* p=new Node;
     p->data=x;
-    p->next=s->head;
-    s->head=p;
+    p->next=head;
+    head=p;
 }
-void Pop(Node* s){
-    if (s->head!=NULL){
-        Element* p=s->head;
-        s->head=s->head->next;
+void Pop(Node*& head){
+    if (head!=NULL){
+        Node* p=head;
+        head=head->next;
         delete p;
     }
 }
-void ClearStack(Node* s){
-    while (s->head != NULL) {
-        Pop(s);
+void ClearStack(Node*& head){
+    while (head!=NULL){
+        Pop(head);
     }
 }
 int main(){
     setlocale(LC_ALL, ".65001");
-    Node* MyNode=new Node;
-    MyNode->head=NULL;
+    Node* head=NULL; 
     char data;
     int n;
     bool f=false;
-    bool err=false; //чтобы ловить закрывающую скобку в пустом стеке
+    bool err=false;
     cout << "Сколько символов хотели бы ввести: ";
     cin >> n;
     cout << "Введите символы: ";
     for (int i=1; i<=n; i++){
         cin >> data;
         if (data=='{' || data=='(' || data=='['){
-            Push(data, MyNode);
+            Push(data, head);
             f=true;
         } 
         else if (data=='}' || data==')' || data==']'){
-            if (MyNode->head != NULL) {
-                if ((data=='}' && MyNode->head->data=='{') ||
-                    (data==')' && MyNode->head->data=='(') ||
-                    (data==']' && MyNode->head->data=='[')){
-                    Pop(MyNode);
-                } else{
+            if (head != NULL){
+                if ((data=='}' && head->data=='{') ||
+                    (data==')' && head->data=='(') ||
+                    (data==']' && head->data=='[')) {
+                    Pop(head);
+                } 
+                else{
                     err=true;
                 }
-            } else{
+            } 
+            else{
                 err=true;
             }
         }
     }
-    if (MyNode->head==NULL && f==true && !err){
+    if (head==NULL && f==true && !err){
         cout << "\nвсе скобки расположены верно\n";
-    } else{
+    } 
+    else{
         cout << "\nОшибка\n";
     }
-    ClearStack(MyNode);
-    delete MyNode;
+    ClearStack(head);
     return 0;
 }
