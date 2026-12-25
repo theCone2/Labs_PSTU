@@ -1,0 +1,244 @@
+#include <iostream>
+#include <clocale>
+#include <windows.h>
+using namespace std;
+struct Node{
+    int data;
+    Node* next;
+};
+void enqueueFirst(Node*& head, Node*& tail, int val){
+    Node* newNode=new Node;
+    newNode->data=val;
+    newNode->next=head;
+    head = newNode;
+    if (tail==NULL){
+        tail=newNode;
+    }
+}
+void enqueueLast(Node*& head, Node*& tail, int val){
+    Node* newNode=new Node;
+    newNode->data=val;
+    newNode->next=NULL;
+    if (tail!=NULL){
+        tail->next = newNode;
+    } else{
+        head=newNode;
+    }
+    tail=newNode;
+}
+void enqueueAtIndex(Node*& head, Node*& tail, int idx, int val){ //Добавить по индексу
+    if (idx==0){
+        enqueueFirst(head, tail, val);
+        return;
+    }
+    Node* temp=head;
+    for (int i=0; i<idx-1; i++){
+        if (temp==NULL){
+            cout << "Индекс слишком большой!" << endl;
+            return;
+        }
+        temp=temp->next;
+    }
+    if (temp==NULL){
+        cout << "Индекс слишком большой!" << endl;
+        return;
+    }
+    Node* newNode=new Node;
+    newNode->data=val;
+    newNode->next=temp->next;
+    temp->next=newNode;
+    if (newNode->next==NULL){ // Если добавили в самый конец, обновляем tail
+        tail = newNode;
+    }
+}
+void enqueueBefore(Node*& head, Node*& tail, int target, int val){ //Добавить перед заданным элементом
+    if (head == NULL) return;
+    if (head->data == target){
+        enqueueFirst(head, tail, val);
+        return;
+    }
+    Node* temp=head;
+    while (temp->next!=NULL){
+        if (temp->next->data==target){
+            Node* newNode=new Node;
+            newNode->data=val;
+            newNode->next=temp->next;
+            temp->next=newNode;
+            return;
+        }
+        temp=temp->next;
+    }
+    cout << "Элемент " << target << " не найден" << endl;
+}
+void enqueueAfter(Node*& head, Node*& tail, int target, int val){ //Добавить после заданного элемента
+    Node* temp=head;
+    while (temp!=NULL){
+        if (temp->data==target){
+            Node* newNode=new Node;
+            newNode->data=val;
+            newNode->next=temp->next;
+            temp->next=newNode;
+            if (newNode->next==NULL){ // Если добавили после последнего элемента, обновляем tail
+                tail = newNode;
+            }
+            return;
+        }
+        temp=temp->next;
+    }
+    cout << "Элемент " << target << " не найден" << endl;
+}
+void removeK(Node*& head, Node*& tail, int startIdx, int k){ //Удалить k элементов начиная с индекса
+    if (head==NULL) return;
+    Node* prev = NULL;
+    Node* curr = head;
+    for (int i=0; i<startIdx; i++){
+        if (curr==NULL){
+            cout << "Индекс слишком большой!" << endl;
+            return;
+        }
+        prev=curr;
+        curr=curr->next;
+    }
+    for (int i=0; i<k; i++){
+        if (curr==NULL) break;
+        Node* temp=curr;
+        curr=curr->next;
+        if (temp==tail){ // Если удалили последний элемент, обновляем tail
+            tail=prev;
+        }
+        delete temp;
+    }
+    if (prev==NULL){
+        head=curr;
+        if (head==NULL) tail=NULL;
+    } else{
+        prev->next=curr;
+    }
+}
+void addK(Node*& head, Node*& tail, int startIdx, int k){ //Добавить k элементов начиная с индекса
+    if (startIdx==0){
+        for (int i=k-1; i>=0; i--){
+            enqueueFirst(head, tail, 100+i);
+        }
+        return;
+    }
+    Node* temp=head;
+    for (int i=0; i<startIdx-1; i++){
+        if (temp==NULL){
+            cout << "Индекс слишком большой!" << endl;
+            return;
+        }
+        temp=temp->next;
+    }
+    if (temp==NULL){
+        cout << "Индекс слишком большой!" << endl;
+        return;
+    }
+    for (int i=0; i<k; i++){
+        Node* newNode=new Node;
+        newNode->data=100+i;
+        newNode->next=temp->next;
+        temp->next=newNode;
+        temp=newNode;
+    }
+    if (temp->next==NULL){ //Если добавляли до конца, обновляем tail
+        tail=temp;
+    }
+}
+void printQueue(Node* head){
+    Node* temp=head;
+    while (temp!=NULL){
+        cout << temp->data << " ";
+        temp=temp->next;
+    }
+    cout << endl;
+}
+void sortQueue(Node*& head, Node*& tail){
+    if (head==NULL || head->next==NULL) return;
+    cout << "Исходная очередь: ";
+    printQueue(head);
+    Node* sortedHead = NULL; 
+    Node* curr=head;
+    int step=1;
+    while (curr!=NULL){
+        Node* next=curr->next;
+        cout << "Шаг " << step << ": берем элемент " << curr->data << endl;
+        if (sortedHead == NULL || curr->data < sortedHead->data) {
+            curr->next=sortedHead;
+            sortedHead=curr;
+        } else{
+            Node* temp=sortedHead;
+            while (temp->next!=NULL && temp->next->data < curr->data){
+                temp=temp->next;
+            }
+            curr->next = temp->next;
+            temp->next = curr;
+        }
+        cout << "  После вставки: ";
+        printQueue(sortedHead);
+        curr=next;
+        step++;
+    }
+    head = sortedHead;
+    tail = head; // Обновляем tail для отсортированной очереди
+    while (tail!=NULL && tail->next!=NULL){
+        tail=tail->next;
+    }
+    cout << "Отсортированная очередь: ";
+    printQueue(head);
+}
+void deleteQueue(Node*& head, Node*& tail){
+    Node* temp;
+    while (head!=NULL){
+        temp=head;
+        head=head->next;
+        delete temp;
+    }
+    tail=NULL;
+}
+int main(){
+    SetConsoleOutputCP(65001);
+    setlocale(LC_ALL, ".65001");
+    cout << "ОЧЕРЕДЬ" << endl;
+    Node* head = NULL;
+    Node* tail = NULL;
+    enqueueLast(head, tail, 5);
+    enqueueLast(head, tail, 10);
+    enqueueLast(head, tail, 20);
+    cout << "Начальная очередь: ";
+    printQueue(head);
+    int val, target; // Пункты 1-5: добавление
+    cout << "Введите значение для добавления в начало: ";
+    cin >> val;
+    enqueueFirst(head, tail, val);
+    cout << "Введите значение для добавления в конец: ";
+    cin >> val;
+    enqueueLast(head, tail, val);
+    cout << "Введите индекс и значение для добавления по индексу: ";
+    int idx;
+    cin >> idx >> val;
+    enqueueAtIndex(head, tail, idx, val);
+    cout << "Введите целевой элемент и значение для добавления ПЕРЕД ним: ";
+    cin >> target >> val;
+    enqueueBefore(head, tail, target, val);
+    cout << "Введите целевой элемент и значение для добавления ПОСЛЕ него: ";
+    cin >> target >> val;
+    enqueueAfter(head, tail, target, val);
+    cout << "Очередь после всех добавлений: ";
+    printQueue(head);
+    int k;
+    cout << "Введите начальный индекс и количество k для удаления: ";
+    cin >> idx >> k;
+    removeK(head, tail, idx, k);
+    cout << "Очередь после удаления: ";
+    printQueue(head);
+    cout << "Введите начальный индекс и количество k для добавления: ";
+    cin >> idx >> k;
+    addK(head, tail, idx, k);
+    cout << "Очередь после добавления k элементов: ";
+    printQueue(head);
+    cout << "Сортируем очередь:" << endl;
+    sortQueue(head, tail);
+    deleteQueue(head, tail);
+    return 0;
+}
