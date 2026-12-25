@@ -1,0 +1,326 @@
+#include <iostream>
+#include <windows.h>
+#include <cstdarg>
+#include <cmath>
+#include <cstring>
+#include <iomanip>
+#include <vector>
+using namespace std;
+struct Student{
+    char fam[50];
+    int kurs;
+    double rating;
+};
+void print_student(const char* fam="Бартов", int kurs=1, double rating=95.0){
+    Student st;
+    strncpy_s(st.fam, fam, sizeof(st.fam) - 1);
+    st.fam[sizeof(st.fam) - 1] = '\0';
+    st.kurs = kurs;
+    st.rating = rating;
+    cout << "Фамилия: " << st.fam
+         << " | Курс: " << st.kurs
+         << " | Рейтинг: " << st.rating << "\n";
+}
+double max_on_even(int count, ...){ // Задание 2: максимум из элементов в списке параметров, стоящих на чётны
+    if (count<2) return 0.0;
+    va_list args;
+    va_start(args, count);
+    double max_val=0.0;
+    bool has_even=false;
+    for (int i=1; i<=count; i++){
+        double val=va_arg(args, double);
+        if (i % 2 == 0) {
+            if (!has_even || val>max_val) {
+                max_val=val;
+                has_even=true;
+            }
+        }
+    }
+    va_end(args);
+    return max_val;
+}
+template <typename T>
+void print_array_inline(const T* arr, int n){
+    cout << "[";
+    for (int i=0; i<n; i++){
+        cout << arr[i] << (i + 1 < n ? ", " : "");
+    }
+    cout << "]";
+}
+void bubble_sort(char* arr, int n){ // Задание 3: перегруженные функции сортировки методом обмена 
+    cout << "  [char] старт: "; print_array_inline(arr, n); cout << "\n";
+    int step=0;
+    for (int i=0; i<n-1; i++){
+        bool swapped = false;
+        for (int j=0; j<n-1-i; j++){
+            step++;
+            if (arr[j]>arr[j+1]){
+                char tmp = arr[j];
+                arr[j]=arr[j+1];
+                arr[j +1]=tmp;
+                swapped = true;
+                cout << "    проход " << i + 1 << ", шаг " << step
+                     << ": обмен (" << arr[j + 1] << " <-> " << arr[j] << ") -> ";
+                print_array_inline(arr, n);
+                cout << "\n";
+            } else {
+                cout << "    проход " << i + 1 << ", шаг " << step
+                     << ": без обмена (" << arr[j] << " <= " << arr[j + 1] << ")\n";
+            }
+        }
+        if (!swapped){
+            cout << "    проход " << i + 1 << ": обменов нет, массив отсортирован\n";
+            break;
+        }
+    }
+}
+void bubble_sort(int* arr, int n){
+    cout << "  [int] старт: "; print_array_inline(arr, n); cout << "\n";
+    int step=0;
+    for (int i=0; i<n-1; i++){
+        bool swapped=false;
+        for (int j=0; j< n-1-i; j++){
+            step++;
+            if (arr[j] > arr[j + 1]){
+                int tmp=arr[j];
+                arr[j]=arr[j+1];
+                arr[j+1]=tmp;
+                swapped=true;
+                cout << "    проход " << i+1 << ", шаг " << step
+                     << ": обмен (" << arr[j + 1] << " <-> " << arr[j] << ") -> ";
+                print_array_inline(arr, n);
+                cout << "\n";
+            } else{
+                cout << "    проход " << i + 1 << ", шаг " << step
+                     << ": без обмена (" << arr[j] << " <= " << arr[j + 1] << ")\n";
+            }
+        }
+        if (!swapped){
+            cout << "    проход " << i + 1 << ": обменов нет, массив отсортирован\n";
+            break;
+        }
+    }
+}
+void bubble_sort(double* arr, int n){
+    cout << "  [double] старт: "; print_array_inline(arr, n); cout << "\n";
+    int step=0;
+    for (int i=0; i<n-1; i++){
+        bool swapped=false;
+        for (int j=0; j<n-1-i; j++){
+            step++;
+            if (arr[j]>arr[j+1]){
+                double tmp=arr[j];
+                arr[j]=arr[j+1];
+                arr[j+ 1]=tmp;
+                swapped=true;
+                cout << "    проход " << i+1 << ", шаг " << step
+                     << ": обмен (" << arr[j+1] << " <-> " << arr[j] << ") -> ";
+                print_array_inline(arr, n);
+                cout << "\n";
+            } else{
+                cout << "    проход " << i+1 << ", шаг " << step
+                     << ": без обмена (" << arr[j] << " <= " << arr[j+1] << ")\n";
+            }
+        }
+        if (!swapped){
+            cout << "    проход " << i+1 << ": обменов нет, массив отсортирован\n";
+            break;
+        }
+    }
+}
+template <typename T> // Задание 4: шаблон функции сортировки методом обмена
+void bubble_sort_tpl(T* arr, int n, bool trace=false){
+    if (trace){
+        cout << "  [template] старт: "; print_array_inline(arr, n); cout << "\n";
+    }
+    int step=0;
+    for (int i=0; i<n-1; i++){
+        bool swapped=false;
+        for (int j=0; j<n-1-i; j++){
+            step++;
+            if (arr[j]>arr[j+1]){
+                T tmp=arr[j];
+                arr[j]=arr[j+1];
+                arr[j+1]=tmp;
+                swapped=true;
+                if (trace){
+                    cout << "    проход " << i + 1 << ", шаг " << step
+                         << ": обмен (" << arr[j + 1] << " <-> " << arr[j] << ") -> ";
+                    print_array_inline(arr, n);
+                    cout << "\n";
+                }
+            } else if(trace){
+                cout << "    проход " << i+1 << ", шаг " << step
+                     << ": без обмена (" << arr[j] << " <= " << arr[j+1] << ")\n";
+            }
+        }
+        if (!swapped){
+            if (trace){
+                cout << "    проход " << i+1 << ": обменов нет, массив отсортирован\n";
+            }
+            break;
+        }
+    }
+}
+template void bubble_sort_tpl<char>(char* arr, int n, bool trace);
+template void bubble_sort_tpl<int>(int* arr, int n, bool trace);
+template void bubble_sort_tpl<double>(double* arr, int n, bool trace);
+
+template <typename T>
+void print_array(const T* arr, int n){
+    for (int i=0; i<n; i++){
+        cout << arr[i] << (i+1<n ? " " : "");
+    }
+    cout << "\n";
+}
+
+double f_eq(double x){ //исходное ур
+    return 0.25*x*x*x+x-1.2502;
+}
+double df_eq(double x){
+    return 0.75*x*x+1.0;
+}
+double d2f_eq(double x){ 
+    return 1.5*x;
+}
+double solve_iteration(double (*func)(double), double x0, double eps, double lambda, int& iter_count){ //Метод итераций с lambda: x_{k+1}=x_k+lambda*f(x_k)
+    cout << "\n  Ход метода итераций (lambda = " << lambda << "):\n";
+    double x_prev=x0;
+    double x_curr=x_prev+lambda*func(x_prev);
+    iter_count=1;
+    cout << "  Итерация " << iter_count << ": x = " << x_curr << "\n";
+    while (fabs(x_curr-x_prev)>=eps){
+        x_prev=x_curr;
+        x_curr=x_prev+lambda*func(x_prev);
+        iter_count++;
+        cout << "  Итерация " << iter_count << ": x = " << x_curr << "\n";
+    }
+    return x_curr;
+}
+double solve_bisection(double (*func)(double), double a, double b, double eps, int& iter_count){ //Метод половинного деления
+    cout << "\n  Ход метода половинного деления:\n";
+    iter_count=0;
+    double c=a;
+    while ((b-a)>=eps){
+        c=(a+b)/2.0;
+        iter_count++;
+        cout << "  Итерация " << iter_count << ": c = " << c << " -> ";
+        if (fabs(func(c))<1e-12){
+            cout << "корень найден\n";
+            break;
+        }
+        if (func(a)*func(c)<0.0){
+            b=c;
+            cout << "взяли левый [" << a << "; " << b << "]\n";
+        } else{
+            a=c;
+            cout << "взяли правый [" << a << "; " << b << "]\n";
+        }
+    }
+    return (a+b)/2.0;
+}
+double solve_newton(double (*func)(double), double (*dfunc)(double), double x0, double eps, int& iter_count){ //Метод Ньютона
+    cout << "\n  Ход метода Ньютона:\n";
+    double x_prev=x0;
+    double x_curr=x_prev-func(x_prev)/dfunc(x_prev);
+    iter_count=1;
+    cout << "  Итерация " << iter_count << ": x = " << x_curr << "\n";
+    while (fabs(x_curr-x_prev)>=eps){
+        x_prev=x_curr;
+        x_curr=x_prev-func(x_prev)/dfunc(x_prev);
+        iter_count++;
+        cout << "  Итерация " << iter_count << ": x = " << x_curr << "\n";
+    }
+    return x_curr;
+}
+int main(){
+    SetConsoleCP(65001);
+    SetConsoleOutputCP(65001);
+    setlocale(LC_ALL, ".65001");
+    cout << "1. ФУНКЦИЯ С УМАЛЧИВАЕМЫМИ ПАРАМЕТРАМИ\n";
+    cout << "а) Все параметры заданы явно: ";
+    print_student("Смирнов", 3, 88.4);
+    cout << "б) Все параметры опущены: ";
+    print_student();
+    cout << "в) Опущен 1 параметр с конца: ";
+    print_student("Иванов", 2);
+    cout << "г) Опущены 2 параметра с конца: ";
+    print_student("Петров");
+
+    cout << "\n2. ФУНКЦИЯ С ПЕРЕМЕННЫМ ЧИСЛОМ ПАРАМЕТРОВ (МАКСИМУМ НА ЧЁТНЫХ МЕСТАХ)\n";
+    cout << "Из 4 чисел (1.5, 7.2, 9.8, 3.8): " << max_on_even(4, 1.5, 7.2, 9.8, 3.8) << "\n";
+    cout << "Из 6 чисел (2.1, 9.9, 14.0, 6.5, 1.0, 11.2): "
+         << max_on_even(6, 2.1, 9.9, 14.0, 6.5, 1.0, 11.2) << "\n";
+    cout << "Из 2 чисел (10.0, 5.5): " << max_on_even(2, 10.0, 5.5) << "\n";
+
+    cout << "\n3. ПЕРЕГРУЖЕННЫЕ ФУНКЦИИ СОРТИРОВКИ (ПУЗЫРЬКОМ)\n";
+    vector<char> c3 = {'d', 'a', 'c', 'b', 'e'};
+    vector<int> a3 = {5, 2, 8, 1, 9};
+    vector<double> b3 = {3.3, 1.1, 4.4, 2.2};
+
+    cout << "char до: "; print_array(c3.data(), (int)c3.size());
+    bubble_sort(c3.data(), (int)c3.size());
+    cout << "char после: "; print_array(c3.data(), (int)c3.size());
+
+    cout << "int до: "; print_array(a3.data(), (int)a3.size());
+    bubble_sort(a3.data(), (int)a3.size());
+    cout << "int после: "; print_array(a3.data(), (int)a3.size());
+
+    cout << "double до: "; print_array(b3.data(), (int)b3.size());
+    bubble_sort(b3.data(), (int)b3.size());
+    cout << "double после: "; print_array(b3.data(), (int)b3.size());
+    cout << "\n4. ШАБЛОН ФУНКЦИИ СОРТИРОВКИ\n";
+    vector<char> c4 = {'z', 'a', 'm', 'b', 'k'};
+    vector<int> a4 = {7, 3, 6, 2, 8};
+    vector<double> b4 = {5.5, 2.2, 8.8, 1.1};
+    cout << "char до: "; print_array(c4.data(), (int)c4.size());
+    bubble_sort_tpl(c4.data(), (int)c4.size(), true);
+    cout << "char после: "; print_array(c4.data(), (int)c4.size());
+    cout << "int до: "; print_array(a4.data(), (int)a4.size());
+    bubble_sort_tpl(a4.data(), (int)a4.size(), true);
+    cout << "int после: "; print_array(a4.data(), (int)a4.size());
+    cout << "double до: "; print_array(b4.data(), (int)b4.size());
+    bubble_sort_tpl(b4.data(), (int)b4.size(), true);
+    cout << "double после: "; print_array(b4.data(), (int)b4.size());
+
+    cout << "\n5. РЕШЕНИЕ УРАВНЕНИЯ 0.25*x^3+x-1.2502=0\n";
+    double eps, exact_root, x0_it, a_bis, b_bis, x0_newt;
+    const double lambda=-0.57;
+
+    cout << "Введите точность eps: ";
+    cin >> eps;
+    cout << "Введите точное значение корня: ";
+    cin >> exact_root;
+    cout << "Введите начальное приближение x0 для метода итераций: ";
+    cin >> x0_it;
+    cout << "Введите границы отрезка [a; b] через пробел для метода половинного деления: ";
+    cin >> a_bis >> b_bis;
+    cout << "Введите начальное приближение x0 для метода Ньютона (например, 2.0): ";
+    cin >> x0_newt;
+    cout << "\nПроверка производных в x0 = " << x0_newt
+         << ": f(x0)*f''(x0) = " << f_eq(x0_newt) * d2f_eq(x0_newt) << "\n";
+    cout << "Проверка сжатия для lambda = " << lambda
+         << " в x = 1.0: |1 + lambda*f'(1)| = " << fabs(1.0 + lambda * df_eq(1.0)) << "\n";
+
+    int iter_it=0, iter_bis=0, iter_newt=0;
+    double root_it=solve_iteration(f_eq, x0_it, eps, lambda, iter_it);
+    double root_bis=solve_bisection(f_eq, a_bis, b_bis, eps, iter_bis);
+    double root_newt=solve_newton(f_eq, df_eq, x0_newt, eps, iter_newt);
+
+    cout << fixed << setprecision(5);
+    cout << "\nИТОГОВЫЕ РЕЗУЛЬТАТЫ:\n";
+    cout << "Точное значение корня: " << exact_root << " (точность eps = " << eps << ")\n\n";
+    cout << "5.1. Метод итераций (x0 = " << x0_it << ", lambda = " << lambda << "):\n";
+    cout << "  Найденный корень: " << root_it
+         << " | Итераций: " << iter_it
+         << " | Погрешность: " << fabs(root_it-exact_root) << "\n";
+    cout << "5.2. Метод половинного деления ([" << a_bis << "; " << b_bis << "]):\n";
+    cout << "  Найденный корень: " << root_bis
+         << " | Итераций: " << iter_bis
+         << " | Погрешность: " << fabs(root_bis-exact_root) << "\n";
+    cout << "5.3. Метод Ньютона (x0 = " << x0_newt << "):\n";
+    cout << "  Найденный корень: " << root_newt
+         << " | Итераций: " << iter_newt
+         << " | Погрешность: " << fabs(root_newt - exact_root) << "\n";
+    return 0;
+}
