@@ -1,0 +1,377 @@
+#include <iostream>
+#include <windows.h>
+using namespace std;
+struct NodeSingle{
+    int data;
+    NodeSingle* next;
+};
+struct NodeDouble{
+    int data;
+    NodeDouble* next;
+    NodeDouble* prev;
+};
+void addFirst(NodeSingle*& head, int val){ //ОДНОНАПРАВЛЕННЫЙ СПИСОК
+    NodeSingle* newNode = new NodeSingle;
+    newNode->data = val;
+    newNode->next = head;
+    head = newNode;
+}
+void addLast(NodeSingle*& head, int val) {
+    NodeSingle* newNode = new NodeSingle;
+    newNode->data = val;
+    newNode->next = NULL;
+    if (head == NULL) { head = newNode; return; }
+    NodeSingle* temp = head;
+    while (temp->next != NULL) temp = temp->next;
+    temp->next = newNode;
+}
+void addAtIndex(NodeSingle*& head, int idx, int val) {
+    if (idx == 0) { addFirst(head, val); return; }
+    NodeSingle* temp = head;
+    for (int i = 0; i < idx - 1; i++) {
+        if (temp == NULL) { cout << "Индекс слишком большой!" << endl; return; }
+        temp = temp->next;
+    }
+    if (temp == NULL) { cout << "Индекс слишком большой!" << endl; return; }
+    NodeSingle* newNode = new NodeSingle;
+    newNode->data = val;
+    newNode->next = temp->next;
+    temp->next = newNode;
+}
+void addBefore(NodeSingle*& head, int target, int val) {
+    if (head == NULL) return;
+    if (head->data == target) { addFirst(head, val); return; }
+    NodeSingle* temp = head;
+    while (temp->next != NULL) {
+        if (temp->next->data == target) {
+            NodeSingle* newNode = new NodeSingle;
+            newNode->data = val;
+            newNode->next = temp->next;
+            temp->next = newNode;
+            return;
+        }
+        temp = temp->next;
+    }
+    cout << "Элемент " << target << " не найден" << endl;
+}
+void addAfter(NodeSingle*& head, int target, int val) {
+    NodeSingle* temp = head;
+    while (temp != NULL) {
+        if (temp->data == target) {
+            NodeSingle* newNode = new NodeSingle;
+            newNode->data = val;
+            newNode->next = temp->next;
+            temp->next = newNode;
+            return;
+        }
+        temp = temp->next;
+    }
+    cout << "Элемент " << target << " не найден" << endl;
+}
+void removeK(NodeSingle*& head, int startIdx, int k) {
+    if (head == NULL) return;
+    NodeSingle* prev = NULL;
+    NodeSingle* curr = head;
+    for (int i = 0; i < startIdx; i++) {
+        if (curr == NULL) { cout << "Индекс слишком большой!" << endl; return; }
+        prev = curr;
+        curr = curr->next;
+    }
+    for (int i = 0; i < k; i++) {
+        if (curr == NULL) break;
+        NodeSingle* temp = curr;
+        curr = curr->next;
+        delete temp;
+    }
+    if (prev == NULL) head = curr;
+    else prev->next = curr;
+}
+void addK(NodeSingle*& head, int startIdx, int k) {
+    if (startIdx == 0) {
+        for (int i = k - 1; i >= 0; i--) addFirst(head, 100 + i);
+        return;
+    }
+    NodeSingle* temp = head;
+    for (int i = 0; i < startIdx - 1; i++) {
+        if (temp == NULL) { cout << "Индекс слишком большой!" << endl; return; }
+        temp = temp->next;
+    }
+    if (temp == NULL) { cout << "Индекс слишком большой!" << endl; return; }
+    for (int i = 0; i < k; i++) {
+        NodeSingle* newNode = new NodeSingle;
+        newNode->data = 100 + i;
+        newNode->next = temp->next;
+        temp->next = newNode;
+        temp = newNode;
+    }
+}
+void printList(NodeSingle* head) {
+    NodeSingle* temp = head;
+    while (temp != NULL) {
+        cout << temp->data << " ";
+        temp = temp->next;
+    }
+    cout << endl;
+}
+void sortList(NodeSingle*& head) {
+    if (head == NULL || head->next == NULL) return;
+    cout << "Исходный список: ";
+    printList(head);
+    NodeSingle* sorted = NULL;
+    NodeSingle* curr = head;
+    int step = 1;
+    while (curr != NULL) {
+        NodeSingle* next = curr->next;
+        cout << "Шаг " << step << ": берем элемент " << curr->data << endl;
+        if (sorted == NULL || curr->data < sorted->data) {
+            curr->next = sorted;
+            sorted = curr;
+        } else {
+            NodeSingle* temp = sorted;
+            while (temp->next != NULL && temp->next->data < curr->data) temp = temp->next;
+            curr->next = temp->next;
+            temp->next = curr;
+        }
+        cout << "  После вставки: ";
+        printList(sorted);
+        curr = next;
+        step++;
+    }
+    head = sorted;
+    cout << "Отсортированный список: ";
+    printList(head);
+}
+void deleteList(NodeSingle*& head) {
+    NodeSingle* temp;
+    while (head != NULL) {
+        temp = head;
+        head = head->next;
+        delete temp;
+    }
+}
+void addFirstD(NodeDouble*& head, int val){ //ДВУНАПРАВЛЕННЫЙ СПИСОК
+    NodeDouble* newNode = new NodeDouble;
+    newNode->data = val;
+    newNode->next = head;
+    newNode->prev = NULL;
+    if (head != NULL) head->prev = newNode;
+    head = newNode;
+}
+void addLastD(NodeDouble*& head, int val) {
+    NodeDouble* newNode = new NodeDouble;
+    newNode->data = val;
+    newNode->next = NULL;
+    if (head == NULL) { head = newNode; return; }
+    NodeDouble* temp = head;
+    while (temp->next != NULL) temp = temp->next;
+    temp->next = newNode;
+    newNode->prev = temp;
+}
+void addAtIndexD(NodeDouble*& head, int idx, int val){
+    if (idx == 0) { addFirstD(head, val); return; }
+    NodeDouble* temp = head;
+    for (int i = 0; i < idx - 1; i++) {
+        if (temp == NULL) { cout << "Индекс слишком большой!" << endl; return; }
+        temp = temp->next;
+    }
+    if (temp == NULL) { cout << "Индекс слишком большой!" << endl; return; }
+    NodeDouble* newNode = new NodeDouble;
+    newNode->data = val;
+    newNode->next = temp->next;
+    newNode->prev = temp;
+    if (temp->next != NULL) temp->next->prev = newNode;
+    temp->next = newNode;
+}
+void addBeforeD(NodeDouble*& head, int target, int val){
+    if (head == NULL) return;
+    if (head->data == target) { addFirstD(head, val); return; }
+    NodeDouble* temp = head;
+    while (temp->next != NULL) {
+        if (temp->next->data == target) {
+            NodeDouble* newNode = new NodeDouble;
+            newNode->data = val;
+            newNode->next = temp->next;
+            newNode->prev = temp;
+            temp->next->prev = newNode;
+            temp->next = newNode;
+            return;
+        }
+        temp = temp->next;
+    }
+    cout << "Элемент " << target << " не найден" << endl;
+}
+void addAfterD(NodeDouble*& head, int target, int val){
+    NodeDouble* temp = head;
+    while (temp != NULL) {
+        if (temp->data == target) {
+            NodeDouble* newNode = new NodeDouble;
+            newNode->data = val;
+            newNode->next = temp->next;
+            newNode->prev = temp;
+            if (temp->next != NULL) temp->next->prev = newNode;
+            temp->next = newNode;
+            return;
+        }
+        temp = temp->next;
+    }
+    cout << "Элемент " << target << " не найден" << endl;
+}
+void removeKD(NodeDouble*& head, int startIdx, int k) {
+    if (head == NULL) return;
+    NodeDouble* curr = head;
+    for (int i = 0; i < startIdx; i++) {
+        if (curr == NULL) { cout << "Индекс слишком большой!" << endl; return; }
+        curr = curr->next;
+    }
+    for (int i = 0; i < k; i++) {
+        if (curr == NULL) break;
+        NodeDouble* temp = curr;
+        if (curr->prev != NULL) curr->prev->next = curr->next;
+        else head = curr->next;
+        if (curr->next != NULL) curr->next->prev = curr->prev;
+        curr = curr->next;
+        delete temp;
+    }
+}
+void addKD(NodeDouble*& head, int startIdx, int k){
+    if (startIdx == 0) {
+        for (int i = k - 1; i >= 0; i--) addFirstD(head, 100 + i);
+        return;
+    }
+    NodeDouble* temp = head;
+    for (int i = 0; i < startIdx - 1; i++) {
+        if (temp == NULL) { cout << "Индекс слишком большой!" << endl; return; }
+        temp = temp->next;
+    }
+    if (temp==NULL) { cout << "Индекс слишком большой!" << endl; return; }
+    for (int i=0; i<k; i++){
+        NodeDouble* newNode=new NodeDouble;
+        newNode->data = 100+i;
+        newNode->next = temp->next;
+        newNode->prev = temp;
+        if (temp->next != NULL) temp->next->prev = newNode;
+        temp->next = newNode;
+        temp = newNode;
+    }
+}
+void printListD(NodeDouble* head){
+    NodeDouble* temp=head;
+    while (temp!=NULL){
+        cout << temp->data << " ";
+        temp = temp->next;
+    }
+    cout << endl;
+}
+void sortListD(NodeDouble* head){
+    if (head == NULL || head->next == NULL) return;
+    cout << "Исходный список: ";
+    printListD(head);
+    int step = 1;
+    NodeDouble* i = head->next;
+    while (i != NULL) {
+        int key = i->data;
+        NodeDouble* j = i->prev;
+        cout << "Шаг " << step << ": вставляем " << key << endl;
+        while (j!=NULL && j->data>key){
+            j->next->data = j->data;
+            j=j->prev;
+        }
+        if (j==NULL) head->data=key;
+        else j->next->data = key;
+        cout << "  После вставки: ";
+        printListD(head);
+        i=i->next;
+        step++;
+    }
+    cout << "Отсортированный список: ";
+    printListD(head);
+}
+void deleteListD(NodeDouble*& head){
+    NodeDouble* temp;
+    while (head!=NULL){
+        temp=head;
+        head=head->next;
+        delete temp;
+    }
+}
+int main(){
+    SetConsoleOutputCP(65001);
+    setlocale(LC_ALL, ".65001");
+    cout << "ОДНОНАПРАВЛЕННЫЙ СПИСОК" << endl;
+    NodeSingle* head1=NULL;
+    addLast(head1, 5);
+    addLast(head1, 10);
+    addLast(head1, 20);
+    cout << "Начальный список: ";
+    printList(head1);
+    int val, target, idx, k;
+    cout << "Введите значение для добавления в начало: ";
+    cin >> val;
+    addFirst(head1, val);
+    cout << "Введите значение для добавления в конец: ";
+    cin >> val;
+    addLast(head1, val);
+    cout << "Введите индекс и значение для добавления по индексу: ";
+    cin >> idx >> val;
+    addAtIndex(head1, idx, val);
+    cout << "Введите целевой элемент и значение для добавления ПЕРЕД ним: ";
+    cin >> target >> val;
+    addBefore(head1, target, val);
+    cout << "Введите целевой элемент и значение для добавления ПОСЛЕ него: ";
+    cin >> target >> val;
+    addAfter(head1, target, val);
+    cout << "Список после всех добавлений: ";
+    printList(head1);
+    cout << "Введите начальный индекс и количество k для удаления: ";
+    cin >> idx >> k;
+    removeK(head1, idx, k);
+    cout << "Список после удаления: ";
+    printList(head1);
+    cout << "Введите начальный индекс и количество k для добавления: ";
+    cin >> idx >> k;
+    addK(head1, idx, k);
+    cout << "Список после добавления k элементов: ";
+    printList(head1);
+    cout << "Сортируем список:" << endl;
+    sortList(head1);
+    deleteList(head1);
+    cout << endl;
+    cout << "ДВУНАПРАВЛЕННЫЙ СПИСОК" << endl;
+    NodeDouble* head2 = NULL;
+    addLastD(head2, 5);
+    addLastD(head2, 10);
+    addLastD(head2, 20);
+    cout << "Начальный список: ";
+    printListD(head2);
+    cout << "Введите значение для добавления в начало: ";
+    cin >> val;
+    addFirstD(head2, val);
+    cout << "Введите значение для добавления в конец: ";
+    cin >> val;
+    addLastD(head2, val);
+    cout << "Введите индекс и значение для добавления по индексу: ";
+    cin >> idx >> val;
+    addAtIndexD(head2, idx, val);
+    cout << "Введите целевой элемент и значение для добавления ПЕРЕД ним: ";
+    cin >> target >> val;
+    addBeforeD(head2, target, val);
+    cout << "Введите целевой элемент и значение для добавления ПОСЛЕ него: ";
+    cin >> target >> val;
+    addAfterD(head2, target, val);
+    cout << "Список после всех добавлений: ";
+    printListD(head2);
+    cout << "Введите начальный индекс и количество k для удаления: ";
+    cin >> idx >> k;
+    removeKD(head2, idx, k);
+    cout << "Список после удаления: ";
+    printListD(head2);
+    cout << "Введите начальный индекс и количество k для добавления: ";
+    cin >> idx >> k;
+    addKD(head2, idx, k);
+    cout << "Список после добавления k элементов: ";
+    printListD(head2);
+    cout << "Сортируем список:" << endl;
+    sortListD(head2);
+    deleteListD(head2);
+    return 0;
+}
