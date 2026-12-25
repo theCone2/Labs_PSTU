@@ -1,0 +1,225 @@
+#include <iostream>
+#include <windows.h>
+using namespace std;
+struct Node{
+    int data;
+    Node* next;
+};
+void push(Node*& top, int val){
+    Node* newNode=new Node;
+    newNode->data=val;
+    newNode->next=top;
+    top=newNode;
+}
+void pushToBottom(Node*& top, int val){ // Добавить в конец
+    Node* newNode=new Node;
+    newNode->data=val;
+    newNode->next=NULL;
+    if (top==NULL){
+        top=newNode;
+        return;
+    }
+    Node* temp=top;
+    while (temp->next!=NULL){
+        temp=temp->next;
+    }
+    temp->next=newNode;
+}
+void pushAtIndex(Node*& top, int idx, int val){
+    if (idx==0){
+        push(top, val);
+        return;
+    }
+    Node* temp=top;
+    for (int i = 0; i<idx-1; i++){
+        if (temp==NULL){
+            cout << "Индекс слишком большой!" << endl;
+            return;
+        }
+        temp=temp->next;
+    }
+    if (temp == NULL) {
+        cout << "Индекс слишком большой!" << endl;
+        return;
+    }
+    
+    Node* newNode = new Node;
+    newNode->data = val;
+    newNode->next = temp->next;
+    temp->next = newNode;
+}
+void pushBefore(Node*& top, int target, int val){
+    if (top==NULL) return;
+    if (top->data==target){
+        push(top, val);
+        return;
+    }
+    Node* temp=top;
+    while (temp->next!=NULL){
+        if (temp->next->data==target){
+            Node* newNode=new Node;
+            newNode->data=val;
+            newNode->next=temp->next;
+            temp->next=newNode;
+            return;
+        }
+        temp=temp->next;
+    }
+    cout << "Элемент " << target << " не найден" << endl;
+}
+void pushAfter(Node*& top, int target, int val){
+    Node* temp=top;
+    while (temp!=NULL){
+        if (temp->data==target){
+            Node* newNode=new Node;
+            newNode->data=val;
+            newNode->next=temp->next;
+            temp->next=newNode;
+            return;
+        }
+        temp=temp->next;
+    }
+    cout << "Элемент " << target << " не найден" << endl;
+}
+void removeK(Node*& top, int startIdx, int k){ //Удалить k элементов начиная с индекса
+    if (top==NULL) return;
+    Node* prev=NULL;
+    Node* curr =top;
+    for (int i=0; i<startIdx; i++){
+        if (curr==NULL){
+            cout << "Индекс слишком большой!" << endl;
+            return;
+        }
+        prev=curr;
+        curr=curr->next;
+    }
+    for (int i=0; i<k; i++){
+        if (curr == NULL) break;
+        Node* temp = curr;
+        curr = curr->next;
+        delete temp;
+    }
+    if (prev==NULL){
+        top=curr;
+    } else{
+        prev->next = curr;
+    }
+}
+void addK(Node*& top, int startIdx, int k){
+    if (startIdx == 0){
+        for (int i = k - 1; i >= 0; i--){
+            push(top, 100 + i);
+        }
+        return;
+    }
+    Node* temp=top;
+    for (int i=0; i<startIdx-1; i++){
+        if (temp == NULL){
+            cout << "Индекс слишком большой!" << endl;
+            return;
+        }
+        temp=temp->next;
+    }
+    if (temp==NULL){
+        cout << "Индекс слишком большой!" << endl;
+        return;
+    }
+    for (int i=0; i<k; i++){
+        Node* newNode=new Node;
+        newNode->data=100+i;
+        newNode->next=temp->next;
+        temp->next=newNode;
+        temp=newNode;
+    }
+}
+void printStack(Node* top){
+    Node* temp=top;
+    while (temp!=NULL){
+        cout << temp->data << " ";
+        temp = temp->next;
+    }
+    cout << endl;
+}
+void sortStack(Node*& top){
+    if (top == NULL || top->next == NULL) return;
+    cout << "Исходный стек: ";
+    printStack(top);
+    Node* sortedTop=NULL; 
+    Node* curr=top;
+    int step=1;
+    while (curr!=NULL){
+        Node* next=curr->next;
+        cout << "Шаг " << step << ": берем элемент " << curr->data << endl;
+        if (sortedTop==NULL || curr->data<sortedTop->data){
+            curr->next=sortedTop;
+            sortedTop=curr;
+        } else{
+            Node* temp=sortedTop;
+            while (temp->next!=NULL && temp->next->data<curr->data){
+                temp=temp->next;
+            }
+            curr->next=temp->next;
+            temp->next=curr;
+        }
+        cout << "  После вставки: ";
+        printStack(sortedTop);
+        curr=next;
+        step++;
+    }
+    top=sortedTop;
+    cout << "Отсортированный стек: ";
+    printStack(top);
+}
+void deleteStack(Node*& top){ // Удаление стека
+    Node* temp;
+    while (top!=NULL){
+        temp=top;
+        top=top->next;
+        delete temp;
+    }
+}
+int main(){
+    SetConsoleOutputCP(65001);
+    setlocale(LC_ALL, ".65001");
+    cout << "СТЕК" << endl;
+    Node* top=NULL;
+    push(top, 5);
+    pushToBottom(top, 10);
+    pushToBottom(top, 20);
+    cout << "Начальный стек: ";
+    printStack(top);
+    int val, target;
+    cout << "Введите значение для добавления в начало: ";
+    cin >> val;
+    push(top, val);
+    cout << "Введите значение для добавления в конец: ";
+    cin >> val;
+    pushToBottom(top, val);
+    cout << "Введите индекс и значение для добавления по индексу: ";
+    int idx;
+    cin >> idx >> val;
+    pushAtIndex(top, idx, val);
+    cout << "Введите целевой элемент и значение для добавления ПЕРЕД ним: ";
+    cin >> target >> val;
+    pushBefore(top, target, val);
+    cout << "Введите целевой элемент и значение для добавления ПОСЛЕ него: ";
+    cin >> target >> val;
+    pushAfter(top, target, val);
+    cout << "Стек после всех добавлений: ";
+    printStack(top);
+    int k;
+    cout << "Введите начальный индекс и количество k для удаления: ";
+    cin >> idx >> k;
+    removeK(top, idx, k);
+    cout << "Стек после удаления: ";
+    printStack(top);
+    cout << "Введите начальный индекс и количество k для добавления: ";
+    cin >> idx >> k;
+    addK(top, idx, k);
+    cout << "Стек после добавления k элементов: ";
+    printStack(top);
+    cout << "Сортируем стек:" << endl;
+    sortStack(top);
+    deleteStack(top);
+    return 0;
+}
